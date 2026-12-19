@@ -1,132 +1,201 @@
-# 薪酬地图 | Salary Map
+# Salary Map
 
-一个面向跨地域择业的开源决策仪表盘。比较岗位税前工资、通勤与加班后的有效时薪、估算生活成本、购买力余额和主观劳动强度。无需安装依赖，支持 GitHub Pages 静态部署。
+**English** · [简体中文](README.zh-CN.md)
 
-## 使用
+Compare job offers across cities and countries. Salary Map puts gross pay, take-home income, living costs, overtime, commuting and workload on the same dashboard. See how much money an offer leaves each month and how much you keep for each hour you spend working and commuting.
 
-直接打开 `index.html`，或通过 GitHub Pages 发布仓库根目录。表格中的机会可添加、编辑、删除；数据保存在当前浏览器的 `localStorage`。点“恢复演示数据”可重置本地记录。
+[Compare offers](#compare-offers) · [Understand the score](#how-the-score-works) · [Explore wage data](#wage-data-by-country) · [Refresh the data](#refresh-the-data) · [Sources](#official-sources)
 
-## 指标
+## Compare offers
 
-- **有薪周工时** = 合同周工时 + 常态加班；**总时间投入** = 有薪周工时 + 通勤。通勤计入个人时间成本，不是劳动法意义的工作时间。
-- **有薪税前时薪** = 税前月薪 × 12 ÷ (有薪周工时 × 52)。**时间折损时薪** = 税前月薪 × 12 ÷ (总时间投入 × 52)，把通勤和加班纳入时间负担；它不是工资单上的法定时薪。两者都不计奖金、税、社保或带薪假期，缺少相应工时数据时留空。
-- **税后结余时薪** = (税后到手月收入 − 单人每月基本生活成本) × 12 ÷ (总时间投入 × 52)。它回答“每投入一小时工作与通勤，扣除基本支出后平均留下多少”。生活成本或税后收入未提供时留空。
-- **购买力余额** = 税后到手月收入 − 单人每月基本生活成本估算。填写可选的**月目标储蓄**后，页面另显示余额减目标的差额；正数表示达到目标后仍有余量，负数表示每月缺口。该差额不改变综合分。
-- **推荐分**是透明的 0–100 排序参考：默认权重为税后购买力结余 40%、有效时薪比较 35%、劳动强度 15%、资料完整度 10%；可切换均衡、购买力优先、时薪优先、低强度优先方案，也可调整并保存多个本机方案；机会表会显示其在四种内置方案下进入前3的次数，帮助识别偏好敏感的排名。该次数只在至少4个候选可评分、且至少两种预设可比较时展示；并列会计入前3。它是方案一致性，不是成功概率或置信度。权重自动归一化为 100%，仅保存在当前浏览器。时间折损时薪按筛选组百分位计算，小于 5 条时向中位分收缩；缺少正权重项的关键数据时不计算总分。公式、百分位样本数和完整度字段见页面“计算方法”。
-- **劳动强度**为 1–5 主观评分，建议按体力负担、工作节奏、压力和排班综合填写。
+Open [index.html](index.html) locally or publish the repository root on GitHub Pages. The dashboard is a static site with no dependencies to install.
 
-## 数据
+1. Add, edit or delete opportunities in the table. Replace the **simulated examples** with actual offers and local cost estimates you can verify.
+2. Enter take-home pay, living costs, working hours and commuting time. Missing inputs leave the corresponding results blank.
+3. Set an optional monthly savings goal and compare the gap for each offer. Switch scoring presets to see which rankings depend on your priorities.
 
-内置记录是**模拟演示数据**，不代表任何官方统计、城市平均薪资或生活成本。请以实际 offer 和可核验的当地数据替换。用户自定义数据只存放在浏览器本地，不会传到服务器。
+Personal entries and preferences stay in the current browser's `localStorage`. **恢复演示数据** (Restore demo data) resets the local records. Demo offers are fictional and separate from the official statistical snapshots.
 
-当前官方工资快照包括中国、加拿大和澳大利亚；覆盖范围以首页矩阵为准。中国部分已加入国家统计局全国与宏观区域工资、江浙沪皖闽粤省级工资与居民收支参照、江苏/浙江/安徽/福建/广东行业大类对照、安徽16个地级市非私营工资，以及“重点城市：江浙皖十一市”对照（安徽合肥、蚌埠、芜湖、马鞍山、滁州、安庆；江苏南京、苏州、无锡、常州、镇江）。江苏前四市有非私营/私营工资，镇江当前只纳入非私营且链接到标明来源的转载；安徽城市工资只纳入非私营。另有广东四大宏观片区、重庆/广州/深圳地方单位平均工资、重庆岗位大类，以及深圳企业薪酬调查职业工资分位数。新增“单位类型”视图：使用国家统计局全国登记注册类别、部分地区私营/非私营平均工资，以及南京统计年鉴 2024 年机关、事业、企业、外商投资和港澳台投资细项；缺少央国企或城市细分类时明确留空，不将内资/非私营误作国企。工作机会表可录入个人学历/院校类型和招聘公告明确写出的门槛，生成仅供核对的条件初筛；不据此推断工资、能力或录用概率。上海全口径工资单独标注，不与单位均值混排。城市居民收支只作人均背景，不是个人购买力或生活成本指数；省市数据也不是完整岗位报价，跨国对照只能作初筛。
+## What the numbers mean
 
-当前的地域对照支持“同职业比地域”和“同地域比职业”，并可沿国家/地区、省州或大区、城市筛选；选择“我的本国”后，可切换查看本国与海外。具体覆盖取决于已载入数据源，未发布到城市层级的统计不会下推到城市。
+| Measure | Calculation |
+| --- | --- |
+| Paid hours per week | Contract hours + regular overtime |
+| Total weekly time | Paid hours + commuting time |
+| Gross pay per paid hour | Gross monthly pay × 12 ÷ (paid hours per week × 52) |
+| Effective gross hourly pay | Gross monthly pay × 12 ÷ (total weekly time × 52) |
+| Monthly surplus | Monthly take-home income − estimated basic monthly living costs for one person |
+| Surplus per hour | Monthly surplus × 12 ÷ (total weekly time × 52) |
+| Savings gap | Monthly surplus − monthly savings goal |
 
-页面的“国家数据覆盖”矩阵逐国汇总已发布的官方工资记录、岗位组、地域层级和参考期，并列出尚待接入的官方来源。矩阵只统计公共数据文件中的可追溯记录，不计入本机个人输入或模拟数据。
+Commuting counts toward personal time spent on the job. Effective hourly pay is a budgeting measure and has no bearing on the legal definition of working time. The two gross hourly figures exclude bonuses, taxes, social insurance and paid leave. The surplus measures require take-home income and basic expenses.
 
-已纳入官方数据底座和接入计划的来源：
+A positive savings gap means money remains after meeting your goal. A negative value shows the monthly shortfall. This gap does not change the score.
 
-- [新加坡人力部 MOM 职业工资](https://stats.mom.gov.sg/statistics/income/occupational-wages/)
-- [美国劳工统计局 BLS OEWS 职业工资表](https://www.bls.gov/oes/tables.htm)
-- [加拿大 Statistics Canada 月度职业工资表](https://www150.statcan.gc.ca/n1/en/catalogue/1410042601)
-- [英国 ONS 工资与工时统计](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours)
-- [中国国家统计局：2025 年城镇单位平均工资](https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html)
-- [深圳市人力资源和社会保障局：2025 年工资价位及行业人工成本信息（调查期 2024）](https://www.sz.gov.cn/attachment/1/1703/1703629/12735140.pdf)
-- [江苏省统计局：2025 年城镇单位平均工资](https://tj.jiangsu.gov.cn/art/2026/6/24/art_87595_11794085.html)
-- [浙江省统计局：2025 年单位就业人员平均工资](https://tjj.zj.gov.cn/col/col1229129205/art/2026/art_d56c2fc8a9d2478b9913488b8e5d1eb8.html)
-- [安徽省统计局：2025 年分地区、行业平均工资表](https://tjj.huainan.gov.cn/public/118319859/1261028126.html)
-- [福建省统计局：2025 年城镇单位平均工资](https://tjj.fujian.gov.cn/xxgk/tjxx/gzqk/202606/t20260617_7164491.htm)
-- [广东省统计局：2025 年行业及区域平均工资](https://stats.gd.gov.cn/tjkx185/content/post_4917310.html)
-- [上海市统计局：2025 年统计公报与居民收支](https://tjj.sh.gov.cn/tjgb/20260330/e0772941e8e041eaaad2df850b44ef98.html)
-- [重庆市统计局：2025 年城镇单位平均工资](https://tjj.cq.gov.cn/zwgk_233/fdzdgknr/tjxx/sjzl_55471/tjgb_55472/202606/t20260618_15762815.html)
-- [广州市统计局：2025 年城镇单位平均工资](https://tjj.gz.gov.cn/stats_newtjyw/tjsj/tjgb/qtgb/content/post_10894378.html)
-- [深圳市统计局：2025 年城镇单位平均工资](https://www.sz.gov.cn/cn/xxgk/zfxxgj/tjsj/tjgb/content/mpost_12907800.html)
-- [国家统计局：2025 年居民收入和消费支出](https://www.stats.gov.cn/sj/zxfb/202601/t20260119_1962321.html)
-- [日本厚生劳动省工资统计](https://www.mhlw.go.jp/www2/info/toukei/english/surveys.htm)
-- [韩国雇佣劳动部工资与工时](https://stathtml.moel.go.kr/statHtml/statHtml.do?conn_path=I2&language=en&orgId=118&tblId=DT_118N_LCE0001)
-- [澳大利亚 ABS 工资与工时](https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings-and-hours-australia/may-2025)
+Rate **workload** from 1 to 5 based on physical demands, pace, stress and scheduling.
 
-各国统计口径、税前/税后定义、职业分类和年份不同，整合前应保留原始来源、统计年份、样本口径及币种，避免把平均值、中位数和招聘报价混为一谈。
+## How the score works
 
-## 贡献
+The 0–100 score helps rank offers using four factors.
 
-欢迎提交各地官方数据适配器、来源元信息、经验证的生活成本预算或翻译。新增数据请标明来源 URL、发布日期/参考期、币种、平均数或中位数、税前/税后、工时口径和许可条件。不要将模拟值描述为真实市场数据。
+| Factor | Default weight |
+| --- | ---: |
+| After-tax monthly surplus | 40% |
+| Effective hourly pay | 35% |
+| Workload | 15% |
+| Data completeness | 10% |
+
+Choose a balanced preset or prioritize purchasing power, hourly pay or a lighter workload. You can adjust and save several sets of weights locally. Weights are normalized to 100%. A missing essential input for a positively weighted factor leaves the score blank.
+
+Effective hourly pay is ranked by percentile within the filtered group. With fewer than five observations, the score moves toward the midpoint. Open **计算方法** (Calculation method) for formulas, sample sizes and the fields used to measure completeness.
+
+The table also shows how often an opportunity ranks in the top three across the four presets. Ties count. This appears only when at least four opportunities can be scored and at least two presets are comparable. The count measures consistency across preferences. It gives no estimate of confidence or hiring probability.
+
+## Explore the data
+
+Compare the same occupation across locations or different occupations in one location. Filter by country or region, province, state, larger region or city. Set **我的本国** (Home country) to switch between domestic and overseas options. If a source publishes no city breakdown, the dashboard leaves city figures blank.
+
+The **国家数据覆盖** (Country coverage) matrix summarizes published wage records, job groups, geographic levels, reference periods and sources awaiting integration. It counts only traceable records in the public data files. Your private entries and simulated offers are excluded.
+
+Each opportunity can record the statistical basis, gross or net pay, reference period, source name and URL. Country comparisons require care because definitions, years, currencies and occupational classifications vary. Compare means, medians and individual offers separately.
+
+### Currency and purchasing power
+
+Choose a display currency to convert nominal amounts using the European Central Bank's daily euro reference rates. The dashboard shows the exchange-rate date.
+
+For an approximate purchasing power parity (PPP) comparison, the dashboard converts nominal US dollars into international dollars using the World Bank household consumption price level index (US = 100). The index reflects national household prices. Rent in a particular city and the contents of your own shopping basket can differ substantially. Use PPP for broad budget scenarios.
+
+`scripts/update_macro.py` writes the indicators to `data/macro.json`. Missing regions and snapshots awaiting their first refresh show no PPP estimate. The dashboard never substitutes a zero or a simulated value.
+
+## Wage data by country
+
+### China
+
+The wage explorer brings together national and regional data from the National Bureau of Statistics, local employer surveys and household income and spending statistics.
+
+| View | Coverage |
+| --- | --- |
+| Regional comparisons | National and broad regional averages, provincial wages and household figures for Jiangsu, Zhejiang, Shanghai, Anhui, Fujian and Guangdong, plus four broad regions of Guangdong |
+| Industries | Broad industry groups for Jiangsu, Zhejiang, Anhui, Fujian and Guangdong |
+| Cities | Non-private sector wages for all 16 prefecture-level cities in Anhui, an 11-city comparison for Anhui and Jiangsu, and local employer averages for Chongqing, Guangzhou and Shenzhen |
+| Occupations | Broad job groups in Chongqing and annual pay percentiles from Shenzhen's enterprise survey |
+| Employer types | National registration categories, selected private and non-private averages, and 2024 Nanjing yearbook breakdowns for government agencies, public institutions, enterprises, foreign investment and investment from Hong Kong, Macao and Taiwan |
+
+Missing breakdowns stay blank. Domestic investment and non-private ownership alone do not establish state ownership. Shanghai's broader wage measure is displayed separately. Beijing's broad average is used to determine social insurance contribution bases and is excluded from like-for-like city rankings.
+
+Regional and industry averages cover gross annual earnings in surveyed workplaces. Dividing by 12 gives a monthly equivalent. Household income and expenditure per person provide context only. Official figures lack the personal hours, commute, take-home pay and expenses needed to calculate an individual's hourly pay or score.
+
+The opportunities table can compare your education and institution type with requirements explicitly stated in a vacancy notice. This preliminary check makes no inference about pay, ability or likelihood of selection.
+
+**Shenzhen pay percentiles.** The 2025 report, published in 2026, covers the 2024 survey period. The dashboard shows P10, P25, P50, P75 and P90 annual pay for 22 occupational categories. The report covers 4,794 enterprises and publishes cells with at least 20 enterprises and 100 employees. Match the occupation, industry, experience and pay components before comparing figures. Separate guaranteed cash from variable bonuses. P90 describes the upper end of the survey distribution. A new offer can fall anywhere in the range.
+
+**Source files.** See the [guide to Chinese data and job comparisons](docs/CHINA_DATA_GUIDE.md) and the snapshots in `data/china_nbs_2025.json`, `data/china_local_wages_2025.json`, `data/shenzhen_market_wages_2024.json`, `data/china_wage_structure_2025.json`, `data/china_east_regions_2025.json` and `data/china_employer_types.json`.
+
+### Personal budgets across 11 Chinese cities
+
+The city comparison places 2025 average wages for urban non-private employers beside available household statistics and your personal budget.
+
+| Province | Cities |
+| --- | --- |
+| Anhui | Hefei, Bengbu, Wuhu, Ma'anshan, Chuzhou and Anqing |
+| Jiangsu | Nanjing, Suzhou, Wuxi, Changzhou and Zhenjiang |
+
+The first four Jiangsu cities also have private-sector data in the wage explorer. Zhenjiang has only non-private figures and links to an attributed republication flagged for verification. The Anhui city data cover non-private employers. Missing household statistics remain blank. The difference between income and spending is a per-capita survey figure. Estimate personal savings from your own budget.
+
+For each city, enter your monthly take-home pay and its basis, housing, essentials, commuting expenses, contract hours, regular overtime and travel time. The optional workload rating is background information in this view. It does not adjust hourly pay or the score.
+
+Monthly surplus and surplus per hour use only your inputs. Incomplete scenarios display **无法比较** (Cannot compare). City averages cannot supply a missing take-home wage, work schedule or salary for a particular job such as a corrections officer. The table links individual sources and leaves the final city choice to you. Personal scenarios stay in the browser.
+
+### United States
+
+The first official wage integration uses the [BLS Occupational Employment and Wage Statistics tables](https://www.bls.gov/oes/tables.htm). It reads the May 2025 Metropolitan and Nonmetropolitan Area package, selects cross-industry detailed occupations and imports metropolitan wage medians for software developers, registered nurses, data scientists and retail salespersons.
+
+Each record keeps its SOC code, reference period, source link and retrieval time. These are regional occupational medians. Add your own take-home income, costs, hours, commuting and workload before comparing personal outcomes. The BLS table alone cannot produce a personal score.
+
+### Canada
+
+Statistics Canada monthly table `14-10-0426-01` covers Canada, its provinces and territories, and aggregate NOC occupational groups. Average weekly wages are multiplied by 52/12 to estimate a monthly equivalent. The records retain the original weekly basis and group labels. Missing hours, living costs and workload stay blank. Check the GitHub Actions run and `data/status.json` to confirm the first successful refresh.
+
+### Australia
+
+The [ABS May 2025 Employee Earnings and Hours release](https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings-and-hours-australia/may-2025) supplies mean weekly total cash earnings across all employees in eight major ANZSCO groups plus an all-occupations total. The monthly equivalent multiplies weekly earnings by 52/12.
+
+These national figures combine different work patterns and lack matched hours, city expenses, commutes, take-home income and workload. The dashboard leaves personal hourly pay and scores blank. The May 2025 reference period remains visible until the snapshot is updated.
+
+## Personal scenarios
+
+### Budget and workload
+
+Use **预算/强度** (Budget and workload) to add living costs, overtime, commuting and job intensity to official records. These settings are stored separately in your browser and survive wage data refreshes. Choose **清除个人设定** to clear them. Scores stay blank until the required budget and workload fields are complete.
+
+### Career changes
+
+Compare pessimistic, baseline and optimistic scenarios using your own estimates. Record current and target take-home pay, income during the transition, essential costs, reserves, upfront fees, study commitments and qualification status. Add skills, importance ratings, evidence and a risk matrix covering impact and likelihood of exposure.
+
+The tool does not predict hiring outcomes. Removing a scenario leaves your saved job opportunities intact. See [career change scenarios](docs/CAREER_SCENARIOS.md).
+
+### Overseas work and residence
+
+Enter nationality, age, education, languages, relocation budget and occupation. A completeness filter shows which profile fields are filled in. The profile stays in your browser.
+
+Filter government portals by destination and stage of a move. The five stages cover exploratory visits, short stays or youth mobility, authorized work, long-term or permanent residence, and citizenship. Initial destinations include the US, Canada, Australia, the UK, Singapore, Japan, South Korea and China.
+
+The directory cannot determine eligibility, route suitability or approval chances. Verify current rules with the relevant authorities. See [work and residence pathways](docs/MOBILITY_PATHWAYS.md).
+
+### China's 2026 national civil service directory
+
+Filter the historical 2026 directory of central government bodies and their affiliated institutions, screen eligibility text and export results to CSV. The dashboard links to the 2027 announcement and application guide, but the local records still cover **2026**.
+
+Check major, institution, age and recent-graduate requirements against official notices, the application guide and the hiring authority. Vacancy listings omit pay and actual hours, so they are excluded from salary rankings. See [data sources and screening criteria](docs/CIVIL_SERVICE.md).
+
+## Refresh the data
+
+Run `python scripts/refresh_data.py` locally, or trigger the workflow from GitHub Actions. The scheduled run starts every Monday at 04:17 UTC. It updates US BLS wages, Statistics Canada occupational wages, approved public CSV sources and macroeconomic indicators.
+
+- Add only authorized, redistributable CSV sources to `scripts/sources.json`. The initial CSV registry is empty. Each entry must document its field mapping and statistical definitions.
+- Validated files replace the previous snapshots atomically. The dashboard reads `data/latest.json` and `data/macro.json`. It shows the latest run and last successful refresh from `data/status.json`.
+- A failed source does not stop the other refreshes. Data or network errors mark the workflow as failed while the last good snapshot remains available. A source blocked by `robots.txt` is marked restricted and retains its previous snapshot.
+- The collector sends an identifying User-Agent, uses conditional requests and limits request frequency. It expects structured CSV sources and skips login-only content.
+- The dashboard flags wages older than two years, exchange rates older than seven days and PPP data older than three years. These are project review thresholds. Source agencies may use different validity periods.
+
+### Workplace observations from social platforms
+
+Use approved APIs or authorized exports and label recruiting posts as a separate sample. The project does not log in to social platforms or collect posts automatically. See [LinkedIn API permissions](https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access) and [Google's guidance on robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro). A site's crawl preferences alone do not grant permission to reuse its content.
+
+The China view stays empty until an authorized batch is imported. Filter by batch, region, role, employer type, sample month or topic to see keyword mentions about hours, overtime, pay, benefits, stability, intensity and management. Both collection date and sample month are shown.
+
+For groups with fewer than 30 posts, the dashboard hides exact counts and rates by region, role, employer type and month. This is a display rule. Self-selection, search terms and missing context limit interpretation. Use mentions as leads for further checks. They cannot establish prevalence, sentiment or facts, and they never affect salary scores. See the [import, privacy and interpretation guide](docs/SOCIAL_OBSERVATIONS.md).
+
+## Official sources
+
+The list below includes connected and planned sources. Use the dashboard's country coverage matrix to check which records are currently available.
+
+- [Singapore Ministry of Manpower · Occupational wages](https://stats.mom.gov.sg/statistics/income/occupational-wages/)
+- [US Bureau of Labor Statistics · OEWS tables](https://www.bls.gov/oes/tables.htm)
+- [Statistics Canada · Monthly wages by occupation](https://www150.statcan.gc.ca/n1/en/catalogue/1410042601)
+- [UK Office for National Statistics · Earnings and working hours](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours)
+- [China National Bureau of Statistics · 2025 average wages in urban units](https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html)
+- [Shenzhen human resources and social security authority · 2025 wages and industry labor costs, 2024 survey](https://www.sz.gov.cn/attachment/1/1703/1703629/12735140.pdf)
+- [Jiangsu statistics bureau · 2025 average wages in urban units](https://tj.jiangsu.gov.cn/art/2026/6/24/art_87595_11794085.html)
+- [Zhejiang statistics bureau · 2025 average employee wages](https://tjj.zj.gov.cn/col/col1229129205/art/2026/art_d56c2fc8a9d2478b9913488b8e5d1eb8.html)
+- [Anhui statistics bureau · 2025 regional and industry wages](https://tjj.huainan.gov.cn/public/118319859/1261028126.html)
+- [Fujian statistics bureau · 2025 average wages in urban units](https://tjj.fujian.gov.cn/xxgk/tjxx/gzqk/202606/t20260617_7164491.htm)
+- [Guangdong statistics bureau · 2025 industry and regional wages](https://stats.gd.gov.cn/tjkx185/content/post_4917310.html)
+- [Shanghai statistics bureau · 2025 statistical bulletin and household income and spending](https://tjj.sh.gov.cn/tjgb/20260330/e0772941e8e041eaaad2df850b44ef98.html)
+- [Chongqing statistics bureau · 2025 average wages in urban units](https://tjj.cq.gov.cn/zwgk_233/fdzdgknr/tjxx/sjzl_55471/tjgb_55472/202606/t20260618_15762815.html)
+- [Guangzhou statistics bureau · 2025 average wages in urban units](https://tjj.gz.gov.cn/stats_newtjyw/tjsj/tjgb/qtgb/content/post_10894378.html)
+- [Shenzhen statistics bureau · 2025 average wages in urban units](https://www.sz.gov.cn/cn/xxgk/zfxxgj/tjsj/tjgb/content/mpost_12907800.html)
+- [China National Bureau of Statistics · 2025 household income and consumption](https://www.stats.gov.cn/sj/zxfb/202601/t20260119_1962321.html)
+- [Japan Ministry of Health, Labour and Welfare · Wage statistics](https://www.mhlw.go.jp/www2/info/toukei/english/surveys.htm)
+- [South Korea Ministry of Employment and Labor · Wages and working hours](https://stathtml.moel.go.kr/statHtml/statHtml.do?conn_path=I2&language=en&orgId=118&tblId=DT_118N_LCE0001)
+- [Australian Bureau of Statistics · Employee Earnings and Hours, May 2025](https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings-and-hours-australia/may-2025)
+
+## Contributing
+
+Contributions are welcome for official data adapters, source metadata, verified living-cost budgets and translations. Include a source URL, publication date or reference period, currency, mean or median, gross or net basis, working-hours definition and licensing terms. Label simulated figures clearly.
+
+See the [product roadmap](docs/PRODUCT_ROADMAP.md), [country coverage plan](docs/COUNTRY_COVERAGE.md), [work and residence pathways](docs/MOBILITY_PATHWAYS.md) and [career scenarios](docs/CAREER_SCENARIOS.md).
 
 ## License
 
-MIT，见 [LICENSE](LICENSE)。
-
-
-
-## 自动更新数据
-
-刷新入口为 `scripts/refresh_data.py`，分别更新 BLS 工资数据、Statistics Canada 月度职业工资、获准的公开 CSV 来源和宏观指标。把获得授权且可再分发的 CSV 来源加入 `scripts/sources.json` 后，可本地运行 `python scripts/refresh_data.py`。GitHub Actions 每周一 UTC 04:17 自动运行，也可在 Actions 页面手动触发；数据写入 `data/latest.json` 和 `data/macro.json`，运行状态记录在 `data/status.json` 并显示于仪表盘。首次上线时 CSV 来源列表为空，因此不会自动抓取网站。
-
-各数据文件在校验完整后才原子替换。单一来源失败不会阻断其他刷新；状态文件记录本轮结果和上次成功时间，真实数据/网络错误会让 Actions 运行标记为失败，同时继续提供上次成功快照。若 robots.txt 明确禁止某来源，系统将其标为“受限”，保留旧快照并发出警告，不会绕过限制。仪表盘在工资统计参考期超过 2 年、汇率日期超过 7 天或 PPP 参考年超过 3 年时提示复核；这些是项目提醒阈值，不代表来源机构的官方有效期。
-
-采集器会检查 robots.txt、发送带说明的 User-Agent、使用条件请求并限制请求频率。来源应提供规范 CSV，字段映射和口径需在来源注册表中声明。当前脚手架不是通用网页解析器，也不会抓取需登录内容。
-
-社交平台数据应仅通过获准的官方 API 或获得授权的导出数据接入，并单独标注为招聘帖子样本；不能代表岗位平均薪资。LinkedIn 的帖子读取权限有审批限制，见 [LinkedIn API permissions](https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access)。未经授权抓取账号内容会因平台规则和技术限制而不稳定。抓取公开站点也要尊重站点规则；`robots.txt` 是抓取偏好机制，不等于许可或法律意见，见 [Google robots.txt guidance](https://developers.google.com/search/docs/crawling-indexing/robots/intro)。
-
-### 社交平台工作体验观察
-
-中国工资区新增“社交平台：工作体验关键词观察”视图，可按数据批次、地域、岗位、单位类型、样本月份和主题查看工时加班、薪酬、福利、稳定性、工作强度、管理氛围的关键词提及率，并显示采集日期与样本月份。当前提供的是获准数据导入与分析管道，不会自动登录或爬取社交平台；未导入授权样本前，视图保持空白。导入命令、字段约定、隐私处理和统计局限见[社交平台观察说明](docs/SOCIAL_OBSERVATIONS.md)。小于 30 条的地域/岗位/单位类型/月度组会隐藏精确计数与提及率。该阈值只是项目显示规则；帖子自选偏差、搜索词偏差及关键词无法识别语境意味着结果只能作为核验线索，不代表总体比例、情绪或事实，也不会用于薪资推荐分。
-
-后续版本规划见 [产品路线图](docs/PRODUCT_ROADMAP.md)、[国家数据覆盖计划](docs/COUNTRY_COVERAGE.md) 和 [出海工作/居留路径](docs/MOBILITY_PATHWAYS.md) 和 [职业转型情景](docs/CAREER_SCENARIOS.md)。
-
-## 跨币种购买力
-
-页面可选择展示币种，名义金额由欧洲央行每日欧元参考汇率交叉换算，并标出汇率日期。PPP 近似使用世界银行家庭消费价格水平指数（美国=100）将名义美元换算为国际元估算；这是国家级家庭消费价格代理，不是城市租金或个人消费篮子。宏观数据由 `scripts/update_macro.py` 更新到 `data/macro.json`。首次刷新前或缺失地区不会显示跨区 PPP 值；不以 0 或模拟数填补。
-
-用户机会可填写统计口径、税前/税后、参考期、来源名称及链接。演示记录始终标为模拟样例。世界银行指出 PPP 适用于家庭最终消费等宏观总量比较，不能直接代替具体工资或个人支出测量；请把 PPP 作为预算情景参考，而非税后购买力承诺。
-
-
-## 首个官方薪资源：美国 BLS OEWS
-
-刷新任务从 BLS 官方 May 2025 Metropolitan and Nonmetropolitan Area 数据包读取都市区职业工资中位数，筛选跨行业详细职业行，导入软件开发人员、注册护士、数据科学家和零售销售员。每行保留 SOC 职业代码、统计期、原始来源链接和抓取时间。BLS 城市工资表不提供生活成本、通勤、加班或劳动强度，因此这些字段保持未知；税后到手收入、生活成本/PPP 余额、加班/通勤和强度需按个人情景补充；任一核心项未知时不显示总分。
-
-BLS 官方数据表：[OEWS Tables](https://www.bls.gov/oes/tables.htm)。May 2025 表格提供全国、州、都市区和非都市区估计；职业工资中位数是地区/职业层级统计，不代表具体职位 offer。
-
-## 个人预算与强度情景
-
-官方统计记录的生活成本、加班、通勤和岗位强度由“预算/强度”入口单独录入，保存在浏览器本地的独立设定中。更新工资数据不会覆盖这些个人输入；点“清除个人设定”即可恢复未知状态。预算和强度未补全时，系统不生成综合推荐分。
-
-## 职业转型情景
-
-“职业转型情景”可以记录当前/目标税后收入、转型期间收入、必要支出、转型储备、前置费用、学习投入和目标资格状态；用户可自行添加技能项、重要度、证据状态及影响度 × 暴露可能性风险格。工具并列显示悲观、基准、乐观三种用户输入，不估算个人录用概率。数据只保存在本机浏览器；清除情景不会影响薪资机会数据。
-
-## 出海路径浏览器
-
-可填写国籍、年龄、学历、语言、迁移预算和职业，并筛选个人资料字段是否齐全。该筛选不判断法律资格、路线适用性或获批可能；资料仅保存在本机浏览器。
-
-页面按目的地国家和五个阶段筛选政府移民入口：短期探路、短居/青年流动、合法工作、长期/永久居留和入籍。初始覆盖美国、加拿大、澳大利亚、英国、新加坡、日本、韩国和中国。入口清单不判定某人的国籍、年龄或资历是否符合条件，也不替代最新法规核验；具体路线的细节和边界见 [出海路径说明](docs/MOBILITY_PATHWAYS.md)。
-
-### 中国工资与生活参照
-
-中国数据区可按单位总体比较全国、宏观区域和省市均值，查看同一行业在多个省份的均值差异、安徽地级市工资、江浙皖重点十一市、广东四大区域，以及深圳岗位调查分位数。重点城市视图并列居民人均收入和消费；可见的收支差额只表示住户调查人均差值，不是个人储蓄或生活成本。部分城市收支仍留空，镇江工资链接注明来源的转载页。上海全口径工资口径不同，单独查看。行业是统计大类，不是具体职业，不能当作 offer 报价或推荐分。
-
-官方快照分文件保存：`data/china_nbs_2025.json`、`data/china_local_wages_2025.json`、`data/shenzhen_market_wages_2024.json`、`data/china_wage_structure_2025.json`、`data/china_east_regions_2025.json` 和 `data/china_employer_types.json`。查看[中国数据口径与职业决策指南](docs/CHINA_DATA_GUIDE.md)。
-
-深圳市人社部门的 2025 工资价位报告于 2026 年发布，调查参考期为 2024 年；当前挑选了 22 个职位类别的 P10/P25/P50/P75/P90 年工资价位。报告称调查覆盖 4,794 家企业，公开表仅保留企业样本量至少 20 家、员工样本量至少 100 人的数据。它比全国宽职业均值更贴近岗位，但不是全国工资，也不是 2025 年招聘 offer。岗位分位数用于建立合理谈薪区间：先核对职位、行业、年限和薪酬构成，再把保证现金与浮动奖金分开比较，不要只根据 P90 做预期。
-
-省市和行业平均工资是单位调查的税前均值；年薪除以 12 只是月等值。宏观区域不是省市，行业均值不是具体职位报价；北京全口径平均工资用于社保缴费基数核定，不能与其他城市同口径排名。居民收入与消费是住户调查的人均背景，不是个人可支配工资或基本生活成本。各类官方工资都没有匹配个人工时、加班、通勤、税后到手额或生活成本，因此不会据此推算实际时薪或个人推荐分。
-
-### 中国城市就业预算比较
-
-“中国城市就业情景比较”把安徽合肥、蚌埠、芜湖、马鞍山、滁州、安庆与江苏南京、苏州、无锡、常州、镇江的2025年城镇非私营单位工资均值，与可取得的城市居民收支背景和个人预算放在同一张表。官方工资只代表城市总体的税前人均均值；年工资除以12只是月等值，不代表具体职业、狱警职位、offer 或到手收入。居民可支配收入和消费支出是住户调查的人均背景，不会作为个人预算自动代入。
-
-每个城市可单独填写税后月收入及其依据、住房月支出、日常必要支出、通勤交通支出、合同工时、常态加班、通勤时间和可选的劳动强度自评。月结余与含通勤时间的结余时薪只按填写的个人情景计算；任一所需字段缺失时显示“无法比较”，不会用官方税前均值估算税后收入或工时。数据来源在表格中逐项链接；转载来源显示待核验标记。劳动强度自评只作背景，不修正时薪或推荐分。个人情景只保存于当前浏览器，不上传。该模块展示指标，不自动选出“最佳城市”。
-
-### 澳大利亚工资数据
-
-项目载入 ABS May 2025 EEH 的全体员工职业大类平均周总现金收入，按 52/12 折算月等值，覆盖全国 8 个 ANZSCO 大类及“所有职业”合计。该表混合不同工作模式，不含与这些工资一一对应的个人工时、城市生活成本、通勤、税后收入或劳动强度；因此不计算时薪或个性化推荐分。数据来自 [ABS 官方发布页](https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings-and-hours-australia/may-2025)，版本更新前保留 May 2025 参考期和口径说明。
-
-### 加拿大工资数据
-
-项目接入 Statistics Canada 月度表 14-10-0426-01（全国、省/地区、NOC 汇总职业组）。平均周工资乘以 52/12 得到月等值，页面和记录保留周工资来源口径，并标明该表不支持细分职业时不会把汇总组伪装成单一岗位；统计未提供的工时、生活成本及强度仍留空。首次采集需以 GitHub Actions 成功刷新和 `data/status.json` 状态为准。
-
-
-## 2026 国考职位目录
-
-页面提供中央机关及其直属机构 2026 年度历史职位目录的本地筛选、资格文字初筛和 CSV 导出。当前 2027 年度国考报名也已结束，但本地目录仍是 2026 年数据；专业、学校限制、年龄、应届身份等条件必须以官方公告、报考指南和招录机关核验为准。招考简章不含薪资与实际工时，因此不用于薪酬排名。2027 年官方公告与报考指南可从页面入口查看。详见[数据来源与筛选口径](docs/CIVIL_SERVICE.md)。
+[MIT](LICENSE)
